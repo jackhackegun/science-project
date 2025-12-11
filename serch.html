@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>검색 — 동물 도감</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --frame:#0e0e0e;
+    --paper:#fff;
+    --line:#91b5ff;
+    --margin-red:#d33;
+    --accent:#2b6be6;
+  }
+  html,body{height:100%;margin:0;background:#b48a62;font-family: 'Nanum Gothic', 'Noto Sans KR', sans-serif; color:#111; display:flex; align-items:center; justify-content:center;}
+  .notebook {
+    width:1100px; max-width:96vw; height:640px; background:var(--paper); box-shadow: inset 0 0 0 10px var(--frame); position:relative; overflow:hidden;
+  }
+  .lines{
+    position:absolute; left:0; right:0; top:72px; bottom:72px;
+    background: linear-gradient(to bottom, transparent 0 30px, var(--line) 30px, transparent 31px);
+    background-size:100% 62px; pointer-events:none; opacity:0.95;
+  }
+  .left-red{position:absolute; left:96px; top:0; bottom:0; width:5px; background:var(--margin-red); z-index:2;}
+  .binding{position:absolute; left:50%; transform:translateX(-50%); top:20px; bottom:20px; width:96px; pointer-events:none; z-index:3; display:flex; align-items:flex-start; justify-content:center; padding-top:18px;}
+  .ring { width:26px; height:26px; border:5px solid #000; border-radius:4px; margin:8px 0; box-sizing:border-box; }
+
+  /* 제목 */
+  .title { position:absolute; left:140px; top:18px; font-family:'Pacifico', cursive; font-size:68px; z-index:6; color:#000; }
+
+  /* 중앙 검색 박스 */
+  .search-box {
+    position:absolute;
+    left:160px;
+    right:160px;
+    top:160px;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:6;
+  }
+
+  .search-inner {
+    width:80%;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:rgba(255,255,255,0.9);
+    padding:18px 22px;
+    border-radius:12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+
+  .search-input {
+    flex:1;
+    padding:16px 18px;
+    font-size:20px;
+    border-radius:10px;
+    border:2px solid #ddd;
+    outline:none;
+  }
+  .search-input:focus { border-color:var(--accent); box-shadow:0 6px 18px rgba(43,107,230,0.12); }
+
+  .search-btn {
+    padding:14px 20px;
+    font-weight:800;
+    background:var(--accent);
+    color:white;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-size:18px;
+  }
+
+  /* 힌트 텍스트 */
+  .hint {
+    position:absolute;
+    left:160px;
+    top:400px;
+    z-index:6;
+    font-weight:700;
+    font-size:16px;
+    color:#222;
+  }
+
+  /* 하단 짧은 설명 */
+  .footer-note {
+    position:absolute;
+    bottom:22px;
+    left:24px;
+    font-size:13px;
+    color:#555;
+  }
+
+  /* 반응형 */
+  @media (max-width:900px){
+    .title{ font-size:40px; left:90px; top:12px; }
+    .search-box{ top:120px; }
+    .search-inner{ padding:12px; gap:8px; }
+    .search-input{ font-size:16px; padding:12px; }
+    .search-btn{ padding:12px 14px; font-size:16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="notebook" role="main" aria-label="검색 페이지">
+    <div class="lines" aria-hidden="true"></div>
+    <div class="left-red" aria-hidden="true"></div>
+    <div class="binding" aria-hidden="true">
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      </div>
+    </div>
+
+    <div class="title">동물 검색</div>
+
+    <div class="search-box">
+      <div class="search-inner" role="search" aria-label="동물 검색">
+        <input id="q" class="search-input" type="text" placeholder="예: 사자, Asiatic lion, tiger..." aria-label="검색어 입력" />
+        <button class="search-btn" id="searchBtn" aria-label="검색">검색</button>
+      </div>
+    </div>
+
+    <div class="hint">검색어를 입력하고 엔터 또는 검색 버튼을 누르면 상세 페이지로 이동합니다.</div>
+
+    <div class="footer-note">검색 결과는 위키백과 요약 API를 사용합니다 (한국어 우선, 없으면 영어로 폴백).</div>
+  </div>
+
+<script>
+  const input = document.getElementById('q');
+  const btn = document.getElementById('searchBtn');
+
+  function doSearch(){
+    const v = input.value.trim();
+    if(!v){ alert('검색어를 입력하세요'); input.focus(); return; }
+    location.href = `introduce.html?q=${encodeURIComponent(v)}`;
+  }
+
+  btn.addEventListener('click', doSearch);
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') doSearch();
+  });
+
+  // 자동 포커스
+  input.focus();
+</script>
+</body>
+</html>

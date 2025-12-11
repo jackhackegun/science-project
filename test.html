@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>환경이 만든 다양한 동물들 — 정확한 스프링 구현</title>
+<style>
+  :root{
+    --frame:#6b4f36;
+    --paper:#fff;
+    --line:#8fb3ff;
+    --margin-red:#d80000;
+    --bg:#b48a62;
+    --spring-stroke: #000;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--bg);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family: "Noto Sans KR", "Nanum Gothic", sans-serif;
+  }
+
+  .notebook {
+    width:1220px;
+    height:640px;
+    background:var(--paper);
+    box-shadow:0 0 0 14px var(--frame) inset;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* 파란 가로줄 (background gradient trick for repeated lines) */
+  .notebook .lines{
+    position:absolute;
+    left:0; right:0;
+    top:64px; bottom:64px;
+    background:
+      linear-gradient(to bottom, transparent 0 30px, var(--line) 30px, transparent 31px);
+    background-size:100% 62px;
+    pointer-events:none;
+    opacity:0.95;
+  }
+
+  /* 빨간 세로줄 */
+  .left-red, .right-red{
+    position:absolute;
+    top:0; bottom:0;
+    width:4px;
+    background:var(--margin-red);
+    z-index:6;
+  }
+  .left-red{ left:92px; }
+  .right-red{ right:92px; }
+
+  /* 상단 버튼들(링크) */
+  a.btn {
+    position:absolute;
+    text-decoration:none;
+    color:#000;
+    font-weight:700;
+    font-size:18px;
+    z-index:40;
+    padding:6px 8px;
+    background:transparent;
+  }
+  a.home { left:20px; top:14px; }
+  a.main { right:140px; top:14px; } /* 스프링 바로 오른쪽 상단에 보이게 */
+
+  /* 제목 */
+  .title-wrap{
+    position:absolute;
+    left:120px;
+    top:150px;
+    transform:rotate(-10deg);
+    transform-origin:left top;
+    z-index:5;
+    line-height:1;
+  }
+  .title-wrap .small { font-size:20px; margin-bottom:12px; font-weight:700; }
+  .title-wrap .line1{ font-size:36px; font-weight:600; margin-bottom:8px; }
+  .title-wrap .line2{ font-size:56px; font-weight:800; letter-spacing:2px; }
+
+  /* 다음페이지 버튼(오른쪽 하단, 이미지와 동일) */
+  a.next {
+    position:absolute;
+    right:36px;
+    bottom:28px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    color:#000;
+    font-weight:700;
+    z-index:40;
+  }
+
+  /* 종이비행기 (간단한 벡터 모양) */
+  .plane {
+    width:28px;
+    height:24px;
+    display:inline-block;
+    transform:rotate(-18deg);
+    position:relative;
+  }
+  .plane:before, .plane:after{
+    content:"";
+    position:absolute;
+    border:3px solid #000;
+    border-left:0;
+    border-bottom:0;
+  }
+  .plane:before{ left:2px; top:2px; width:18px; height:8px; transform:skewX(-20deg); }
+  .plane:after{ left:6px; top:10px; width:12px; height:6px; transform:skewX(-20deg); }
+
+  /* 중앙 바인딩(스프링) 컨테이너 */
+  .binding {
+    position:absolute;
+    top:26px;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%);
+    width:92px; /* 이미지 기준 스프링 너비 */
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:30;
+    pointer-events:none;
+  }
+
+  /* 가운데 검은 세로라인 (이미지의 두꺼운 중앙 선) */
+  .binding .center-rail {
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:6px;
+    height:100%;
+    background:#000;
+    z-index:28;
+    opacity:0.95;
+  }
+
+  /* svg-wrapper는 링들이 보이는 영역을 담음 */
+  .svg-wrapper {
+    width:92px;
+    height:100%;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+  }
+
+  /* 반응형 축소 */
+  @media (max-width:1250px){
+    .notebook{ transform:scale(0.94); transform-origin:center; }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="notebook" role="main" aria-label="노트 디자인 페이지">
+    <div class="lines" aria-hidden="true"></div>
+    <div class="left-red" aria-hidden="true"></div>
+    <div class="right-red" aria-hidden="true"></div>
+
+    <!-- 상단 링크 -->
+    <a class="btn home" href="home.html" aria-label="홈으로 이동">홈</a>
+    <a class="btn main" href="main.html" aria-label="메인으로 이동">메인</a>
+
+    <!-- 제목 -->
+    <div class="title-wrap" aria-hidden="true">
+      <div class="small">1학년 통합과학</div>
+      <div class="line1">환경이 만든</div>
+      <div class="line2">다양한 동물들</div>
+    </div>
+
+    <!-- 중앙 바인딩: SVG로 고리(링) 구현 -->
+    <div class="binding" aria-hidden="true">
+      <div class="center-rail" aria-hidden="true"></div>
+
+      <div class="svg-wrapper" aria-hidden="true">
+        <!-- SVG: 고리(rounded rect)를 세로로 반복, 고리 사이를 잇는 작은 연결선 포함 -->
+        <svg width="92" height="588" viewBox="0 0 92 588" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <!-- 한 개 고리(group) 정의: rounded rect + small connector to next -->
+            <g id="ring">
+              <!-- 정사각형 링 (rounded) -->
+              <rect x="18" y="0" width="56" height="36" rx="4" ry="4"
+                    fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+              <!-- 오른쪽 작은 연결선 (가로) -->
+              <rect x="62" y="14" width="12" height="6" fill="#000"/>
+              <!-- 왼쪽 작은 연결선 (가로) -->
+              <rect x="8" y="14" width="12" height="6" fill="#000"/>
+            </g>
+          </defs>
+
+          <!-- 반복해서 고리 배치 (y값을 바꿔서 여러개 생성) -->
+          <!-- top offset 약간 여유 있게 -->
+          <use href="#ring" x="0" y="10"></use>
+          <use href="#ring" x="0" y="64"></use>
+          <use href="#ring" x="0" y="118"></use>
+          <use href="#ring" x="0" y="172"></use>
+          <use href="#ring" x="0" y="226"></use>
+          <use href="#ring" x="0" y="280"></use>
+          <use href="#ring" x="0" y="334"></use>
+          <use href="#ring" x="0" y="388"></use>
+          <use href="#ring" x="0" y="442"></use>
+          <use href="#ring" x="0" y="496"></use>
+          <use href="#ring" x="0" y="550"></use>
+
+          <!-- 가운데 세로 작은 사각(스프링 있는 금속을 이미지처럼) -->
+          <!-- optional decorative vertical line on svg to emphasize binding -->
+          <!-- not necessary because .center-rail already exists; kept empty -->
+        </svg>
+      </div>
+    </div>
+
+    <!-- 다음페이지 버튼 (오른쪽 하단) -->
+    <a class="next" href="map.html" aria-label="다음페이지로 이동">
+      <span class="plane" aria-hidden="true"></span>
+      <span>다음페이지</span>
+    </a>
+
+  </div>
+
+</body>
+</html>

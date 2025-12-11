@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Introduce — 동물 소개</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --frame:#0e0e0e;
+    --paper:#fff;
+    --line:#91b5ff;
+    --margin-red:#d33;
+    --note-bg:#fff3a8;
+    --accent:#2b6be6;
+  }
+  html,body{height:100%;margin:0;background:#b48a62;font-family: 'Nanum Gothic', 'Noto Sans KR', sans-serif; color:#111;}
+  .notebook { width:1240px; max-width:96vw; height:720px; margin:28px auto; background:var(--paper); box-shadow: inset 0 0 0 8px var(--frame); position:relative; overflow:hidden; }
+
+  .lines{ position:absolute; left:0; right:0; top:72px; bottom:72px; background: linear-gradient(to bottom, transparent 0 30px, var(--line) 30px, transparent 31px); background-size:100% 62px; opacity:0.95; pointer-events:none; }
+  .left-red{ position:absolute; left:96px; top:0; bottom:0; width:5px; background:var(--margin-red); z-index:2; }
+  .binding{ position:absolute; left:50%; transform:translateX(-50%); top:20px; bottom:20px; width:96px; pointer-events:none; z-index:3; display:flex; align-items:flex-start; justify-content:center; padding-top:18px; }
+  .ring { width:30px; height:30px; border:5px solid #000; border-radius:4px; margin:8px 0; box-sizing:border-box; }
+
+  /* 상단 검색 영역 (오른쪽 상단에 작게) */
+  .top-search {
+    position:absolute;
+    top:18px;
+    right:36px;
+    z-index:40;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .top-search input {
+    padding:8px 10px;
+    width:220px;
+    border-radius:8px;
+    border:2px solid #ddd;
+    font-size:15px;
+  }
+  .top-search input:focus { border-color:var(--accent); outline:none; box-shadow:0 6px 18px rgba(43,107,230,0.12); }
+  .top-search button {
+    padding:8px 12px; border-radius:8px; border:none; background:var(--accent); color:white; font-weight:700; cursor:pointer;
+  }
+
+  /* title */
+  .title { position:absolute; left:160px; top:18px; font-family:'Pacifico', cursive; font-size:86px; z-index:6; color:#000; }
+
+  .corner-orn { position:absolute; right:28px; top:16px; width:120px; height:120px; z-index:4; opacity:0.85; }
+
+  .content { position:absolute; left:120px; right:120px; top:110px; bottom:110px; display:flex; gap:36px; z-index:5; }
+  .photo-wrap { width:360px; min-width:260px; height:390px; background:#f4f4f4; border-radius:8px; box-shadow: 0 6px 16px rgba(0,0,0,0.12); position:relative; display:flex; align-items:center; justify-content:center; transform: rotate(-6deg); }
+  .photo-wrap .tape { position:absolute; left:36px; top:-8px; width:120px; height:36px; background:rgba(0,0,0,0.08); transform:rotate(-14deg); border-radius:3px; background-image: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02)); z-index:6; }
+  .photo { width:320px; height:360px; border-radius:8px; background:#ddd; overflow:hidden; box-shadow:0 8px 18px rgba(0,0,0,0.12); margin:12px; display:flex; align-items:center; justify-content:center; }
+  .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  .text-area { flex:1; padding:18px 30px; display:flex; flex-direction:column; gap:12px; }
+  .bullet-line { display:block; padding:8px 6px; background:rgba(255,255,255,0.0); font-weight:700; font-size:20px; }
+  .desc { margin-top:6px; font-size:20px; line-height:1.9; font-weight:600; color:#111; }
+
+  .goto-same { display:flex; align-items:center; gap:10px; position:absolute; left:140px; bottom:74px; z-index:6; text-decoration:none; color:#111; font-weight:700; }
+  .plane-ico { width:36px; height:28px; transform:rotate(-12deg); }
+
+  .sticky { width:220px; height:200px; position:absolute; right:120px; bottom:80px; background:var(--note-bg); padding:18px; box-shadow:0 10px 28px rgba(0,0,0,0.18); z-index:8; transform:rotate(-6deg); font-weight:800; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; }
+  .sticky .tape { position:absolute; left:50%; transform:translateX(-50%) rotate(-6deg); top:-12px; width:120px; height:36px; background:rgba(0,0,0,0.06); border-radius:3px; z-index:9; pointer-events:none; }
+  .source { margin-top:8px; font-size:13px; color:#333; text-decoration:underline; }
+  .status { font-size:14px; color:#666; margin-top:6px; }
+
+  @media (max-width:1000px){
+    .content { flex-direction:column; align-items:center; justify-content:flex-start; padding-top:10px; gap:18px; }
+    .photo-wrap { transform: none; width:80%; height:320px; }
+    .title { font-size:48px; left:60px; top:6px; }
+    .sticky { right:36px; bottom:36px; transform:none; }
+    .left-red{ left:66px; }
+    .top-search { right:16px; }
+    .top-search input { width:140px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="notebook" role="main" aria-label="동물 소개 노트 디자인">
+    <div class="lines" aria-hidden="true"></div>
+    <div class="left-red" aria-hidden="true"></div>
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      </div>
+    </div>
+
+    <!-- 상단에 검색창 추가 -->
+    <div class="top-search" role="search" aria-label="상단 빠른 검색">
+      <input id="top-q" type="text" placeholder="검색어 입력 (예: 사자)" aria-label="검색어 입력"/>
+      <button id="top-search-btn" aria-label="검색">검색</button>
+    </div>
+
+    <!-- 제목 -->
+    <div class="title" id="page-title">—</div>
+
+    <svg class="corner-orn" viewBox="0 0 100 100" aria-hidden="true">
+      <polyline points="8,10 28,6 58,16 78,36 84,56 70,72" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+      <polyline points="66,30 86,18 94,36" fill="none" stroke="#222" stroke-width="2"/>
+    </svg>
+
+    <div class="content">
+
+      <div style="position:relative;">
+        <div class="photo-wrap">
+          <div class="tape" aria-hidden="true"></div>
+          <div class="photo" id="photo-area">
+            <div class="placeholder" id="photo-placeholder" style="color:#999; font-weight:700;">사진이 여기에 표시됩니다</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-area">
+        <div id="lines-list">
+          <div class="bullet-line" id="line-1">—</div>
+          <div class="bullet-line" id="line-2">—</div>
+          <div class="bullet-line" id="line-3">—</div>
+          <div class="bullet-line" id="line-4">—</div>
+        </div>
+
+        <div style="flex:1;"></div>
+
+        <div class="status" id="status">검색어를 ?q=로 전달하세요 (예: ?q=사자)</div>
+
+        <a class="source" id="wiki-link" href="#" target="_blank" rel="noopener" style="display:none">위키 원문 보기</a>
+      </div>
+
+    </div>
+
+    <svg class="light-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" style="left:62px; top:210px; position:absolute; z-index:6;">
+      <path d="M12 2v8" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="12" cy="15" r="3.2" stroke="#111" stroke-width="1.6" fill="none"/>
+    </svg>
+
+    <a class="goto-same" id="goto-same" href="map.html">
+      <svg class="plane-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 12l6 3 3 3 3-14z" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span style="font-weight:800; font-size:18px;">같은 종 보러 가기</span>
+    </a>
+
+    <div class="sticky" id="sticky">
+      <div class="tape" aria-hidden="true"></div>
+      <div id="fact-1">—</div>
+      <div id="fact-2">—</div>
+      <div id="fact-3">—</div>
+      <div id="fact-4">—</div>
+    </div>
+
+  </div>
+
+<script>
+/* 기존 introduce 로직을 유지하되, 상단 검색창 동작 추가 */
+(async function(){
+  // DOM
+  const params = new URLSearchParams(location.search);
+  const qRaw = (params.get('q') || '').trim();
+  const q = qRaw;
+  const titleEl = document.getElementById('page-title');
+  const statusEl = document.getElementById('status');
+  const photoArea = document.getElementById('photo-area');
+  const photoPlaceholder = document.getElementById('photo-placeholder');
+  const wikiLink = document.getElementById('wiki-link');
+  const lineEls = [document.getElementById('line-1'), document.getElementById('line-2'), document.getElementById('line-3'), document.getElementById('line-4')];
+  const factEls = [document.getElementById('fact-1'), document.getElementById('fact-2'), document.getElementById('fact-3'), document.getElementById('fact-4')];
+
+  // --- 상단 검색 UI ---
+  const topInput = document.getElementById('top-q');
+  const topBtn = document.getElementById('top-search-btn');
+
+  function doTopSearch(){
+    const v = topInput.value.trim();
+    if(!v){ topInput.focus(); return; }
+    location.href = `introduce.html?q=${encodeURIComponent(v)}`;
+  }
+
+  topBtn.addEventListener('click', doTopSearch);
+  topInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') doTopSearch(); });
+
+  // 포커스: 쿼리가 없으면 top input에 포커스
+  if(!q) topInput.focus();
+
+  // ---------- 기존 데이터 로딩 ----------
+  if (!q) {
+    statusEl.textContent = '검색어를 ?q=로 전달하세요 (예: ?q=사자)';
+    return;
+  }
+
+  statusEl.textContent = `“${q}” 정보를 불러오는 중...`;
+
+  const langCandidates = ['ko','en'];
+  let summary = null;
+  let usedLang = null;
+  for (const lang of langCandidates) {
+    const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && data.title) {
+        summary = data;
+        usedLang = lang;
+        break;
+      }
+    } catch(e) {
+      console.warn('summary fetch failed for', lang, e);
+    }
+  }
+
+  if (!summary) {
+    statusEl.textContent = '위키에서 해당 항목을 찾을 수 없습니다.';
+    return;
+  }
+
+  titleEl.textContent = summary.title || q;
+  wikiLink.href = `https://${usedLang}.wikipedia.org/wiki/${encodeURIComponent(summary.title)}`;
+  wikiLink.style.display = 'inline-block';
+  wikiLink.textContent = usedLang === 'ko' ? '위키백과(한국어) 원문 보기' : 'Wikipedia (EN) 원문 보기';
+
+  const extract = summary.extract || '';
+  const sentences = extract.split(/(?<=[.?!\u3002\uFF01\uFF1F])\s+/).filter(s => s.trim());
+  for (let i=0;i<lineEls.length;i++){
+    lineEls[i].textContent = sentences[i] ? sentences[i] : '';
+    lineEls[i].style.opacity = sentences[i] ? 1 : 0.65;
+  }
+
+  if (summary.thumbnail && summary.thumbnail.source) {
+    photoArea.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = summary.thumbnail.source;
+    img.alt = summary.title + ' 사진';
+    img.loading = 'lazy';
+    img.onerror = () => {
+      photoArea.innerHTML = '';
+      photoArea.appendChild(photoPlaceholder);
+      photoPlaceholder.textContent = '사진을 불러올 수 없습니다';
+    };
+    photoArea.appendChild(img);
+  } else {
+    photoArea.innerHTML = '';
+    photoArea.appendChild(photoPlaceholder);
+    photoPlaceholder.textContent = '사진이 제공되지 않았습니다';
+  }
+
+  statusEl.textContent = '요약 불러오기 완료';
+
+  // 인포박스 파싱 시도
+  try {
+    const apiUrl = `https://${usedLang}.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&format=json&origin=*&titles=${encodeURIComponent(summary.title)}`;
+    const r = await fetch(apiUrl);
+    const j = await r.json();
+    const pages = j.query && j.query.pages;
+    let wikitext = '';
+    if (pages) {
+      const pageId = Object.keys(pages)[0];
+      wikitext = pages[pageId].revisions ? pages[pageId].revisions[0]['*'] || '' : '';
+    }
+
+    const fieldKeys = [
+      ['length','total_length','body_length','male_length','female_length','length_cm'],
+      ['weight','mass','body_mass','male_weight','female_weight','weight_kg'],
+      ['height','shoulder_height','height_cm'],
+      ['range','distribution','habitat','status']
+    ];
+
+    const infoboxMatch = wikitext.match(/\{\{[Ii]nfobox[\s\S]*?\n\}\}\n?/);
+    let infoboxText = '';
+    if (infoboxMatch) {
+      infoboxText = infoboxMatch[0];
+    } else {
+      const altMatch = wikitext.match(/\{\{(Taxobox|Speciesbox|Infobox species)[\s\S]*?\n\}\}\n?/i);
+      if (altMatch) infoboxText = altMatch[0];
+    }
+    const hay = infoboxText || wikitext;
+
+    function findFieldValue(haystack, possibleKeys){
+      for (const k of possibleKeys){
+        const re = new RegExp('\\|\\s*' + k + '\\s*=\\s*([^\\n\\|}]+)', 'i');
+        const m = haystack.match(re);
+        if (m && m[1]) {
+          let val = m[1].trim();
+          val = val.replace(/\{\{[^\}]*\}\}/g, '').replace(/\[\[|\]\]/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '');
+          return val.replace(/<[^>]+>/g,'').trim();
+        }
+      }
+      return null;
+    }
+
+    const foundFacts = [];
+    for (const keys of fieldKeys){
+      const v = findFieldValue(hay, keys);
+      foundFacts.push(v || null);
+    }
+
+    factEls[0].textContent = foundFacts[0] ? `길이: ${foundFacts[0]}` : '길이 정보 없음';
+    factEls[1].textContent = foundFacts[1] ? `무게: ${foundFacts[1]}` : '무게 정보 없음';
+    factEls[2].textContent = foundFacts[2] ? `높이/기타: ${foundFacts[2]}` : '기타 정보 없음';
+    factEls[3].textContent = foundFacts[3] ? `분포/상태: ${foundFacts[3]}` : '추가 정보는 원문 참조';
+
+  } catch (err) {
+    console.warn('infobox parse failed', err);
+    factEls[0].textContent = '정보 자동 수집 불가';
+    factEls[1].textContent = '원문에서 직접 확인하세요';
+    factEls[2].textContent = '';
+    factEls[3].textContent = '';
+  }
+
+})();
+</script>
+
+</body>
+</html>
